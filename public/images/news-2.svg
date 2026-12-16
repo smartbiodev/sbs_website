@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" fill="none">
+  <rect width="420" height="260" fill="#e2e8f0"/>
+  <!-- Stainless steel turnstiles -->
+  <path d="M70 190 L130 95 L180 95 L165 190 Z" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
+  <path d="M240 190 L290 95 L345 95 L320 190 Z" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
+  <rect x="180" y="110" width="60" height="62" rx="4" fill="#cbd5e1" fill-opacity="0.7" stroke="#94a3b8"/>
+</svg>

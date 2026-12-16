@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none">
+  <defs>
+    <linearGradient id="imp3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="55%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="440" fill="url(#imp3)"/>
+  <!-- Floating IoT Icons -->
+  <g stroke="#ffffff" stroke-opacity="0.8" stroke-width="2">
+    <circle cx="66" cy="112" r="20" fill="#ffffff" fill-opacity="0.15"/>
+    <circle cx="136" cy="88" r="20" fill="#ffffff" fill-opacity="0.15"/>
+    <circle cx="212" cy="88" r="20" fill="#ffffff" fill-opacity="0.15"/>
+    <circle cx="286" cy="112" r="20" fill="#ffffff" fill-opacity="0.15"/>
+  </g>
+  <!-- Phone in hand -->
+  <rect x="92" y="290" width="176" height="36" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M40 440c24-75 72-120 140-120s116 45 140 120z" fill="#0c4a6e"/>
+</svg>
