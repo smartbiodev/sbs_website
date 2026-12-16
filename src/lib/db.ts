@@ -1,6 +1,6 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import {
   BENTO_SECTION,
   BOTTOM_CTA,
@@ -138,103 +138,220 @@ export function getDefaultCmsContent(): CmsContent {
   };
 }
 
-const DB_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DB_DIR, "sbs.db");
+interface SqliteStatement {
+  run: (...args: unknown[]) => { lastInsertRowid?: number | bigint };
+  get: (...args: unknown[]) => unknown;
+  all: (...args: unknown[]) => unknown[];
+}
 
-let dbInstance: DatabaseSync | null = null;
+interface SqliteDb {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => SqliteStatement;
+}
 
-function getDb(): DatabaseSync {
+interface FallbackStore {
+  content: CmsContent;
+  updatedAt: Record<string, string>;
+  inquiries: InquiryRecord[];
+  leads: LeadRecord[];
+  connections: DatabaseConnectionRecord[];
+  nextId: number;
+}
+
+function getWritableDataDir(): string {
+  if (process.env.VERCEL === "1" || process.env.VERCEL_ENV) {
+    return path.join(os.tmpdir(), "sbs-data");
+  }
+  const localDir = path.join(process.cwd(), "data");
+  try {
+    if (!fs.existsSync(localDir)) {
+      fs.mkdirSync(localDir, { recursive: true });
+    }
+    fs.accessSync(localDir, fs.constants.W_OK);
+    return localDir;
+  } catch {
+    return path.join(os.tmpdir(), "sbs-data");
+  }
+}
+
+let dbInstance: SqliteDb | null = null;
+let sqliteUnavailable = false;
+let fallbackStore: FallbackStore | null = null;
+
+function getFallbackStore(): FallbackStore {
+  if (fallbackStore) return fallbackStore;
+
+  const dataDir = getWritableDataDir();
+  const jsonPath = path.join(dataDir, "sbs-fallback.json");
+
+  try {
+    if (fs.existsSync(jsonPath)) {
+      const raw = fs.readFileSync(jsonPath, "utf8");
+      fallbackStore = JSON.parse(raw) as FallbackStore;
+      return fallbackStore;
+    }
+  } catch {
+    // ignore read errors
+  }
+
+  const now = new Date().toISOString();
+  const defaults = getDefaultCmsContent();
+  const updatedAt: Record<string, string> = {};
+  for (const key of Object.keys(defaults)) {
+    updatedAt[key] = now;
+  }
+
+  fallbackStore = {
+    content: defaults,
+    updatedAt,
+    inquiries: [],
+    leads: [],
+    connections: [
+      {
+        id: 1,
+        name: "Primary Serverless Store",
+        provider: "SQLite / Temp Store",
+        host: "localhost",
+        port: "—",
+        database_name: "sbs.db",
+        username: "local",
+        connection_string: `file:${path.join(dataDir, "sbs.db")}`,
+        is_active: 1,
+        status: "Connected",
+        updated_at: now,
+      },
+    ],
+    nextId: 2,
+  };
+  persistFallbackStore();
+  return fallbackStore;
+}
+
+function persistFallbackStore(): void {
+  if (!fallbackStore) return;
+  try {
+    const dataDir = getWritableDataDir();
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    fs.writeFileSync(
+      path.join(dataDir, "sbs-fallback.json"),
+      JSON.stringify(fallbackStore),
+      "utf8"
+    );
+  } catch {
+    // keep in-memory store even if disk write fails
+  }
+}
+
+function getDb(): SqliteDb | null {
+  if (sqliteUnavailable) return null;
   if (dbInstance) return dbInstance;
 
-  if (!fs.existsSync(DB_DIR)) {
-    fs.mkdirSync(DB_DIR, { recursive: true });
+  try {
+    // Dynamic require avoids crashing on runtimes without node:sqlite (e.g., Node 20 on Vercel)
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { DatabaseSync } = require("node:sqlite") as {
+      DatabaseSync: new (filename: string) => SqliteDb;
+    };
+
+    const dataDir = getWritableDataDir();
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
+    const dbPath = path.join(dataDir, "sbs.db");
+    const db = new DatabaseSync(dbPath);
+
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS site_content (
+        section_key TEXT PRIMARY KEY,
+        data TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS inquiries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        quantity INTEGER,
+        product TEXT,
+        source TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS leads (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        company TEXT NOT NULL,
+        interest TEXT NOT NULL,
+        message TEXT NOT NULL,
+        email_status TEXT NOT NULL,
+        whatsapp_status TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS database_connections (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        host TEXT NOT NULL,
+        port TEXT NOT NULL,
+        database_name TEXT NOT NULL,
+        username TEXT NOT NULL,
+        connection_string TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `);
+
+    const connCount = db
+      .prepare(`SELECT COUNT(*) AS cnt FROM database_connections`)
+      .get() as { cnt: number };
+    if (connCount.cnt === 0) {
+      db.prepare(
+        `INSERT INTO database_connections (name, provider, host, port, database_name, username, connection_string, is_active, status, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).run(
+        "Primary Local SQLite",
+        "SQLite (Local)",
+        "localhost",
+        "—",
+        "sbs.db",
+        "local",
+        `file:${dbPath}`,
+        1,
+        "Connected",
+        new Date().toISOString()
+      );
+    }
+
+    const defaults = getDefaultCmsContent();
+    const now = new Date().toISOString();
+    const insertStmt = db.prepare(
+      `INSERT OR IGNORE INTO site_content (section_key, data, updated_at) VALUES (?, ?, ?)`
+    );
+    for (const [key, value] of Object.entries(defaults)) {
+      insertStmt.run(key, JSON.stringify(value), now);
+    }
+
+    dbInstance = db;
+    return db;
+  } catch {
+    sqliteUnavailable = true;
+    return null;
   }
-
-  const db = new DatabaseSync(DB_PATH);
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS site_content (
-      section_key TEXT PRIMARY KEY,
-      data TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS inquiries (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      quantity INTEGER,
-      product TEXT,
-      source TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS leads (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      company TEXT NOT NULL,
-      interest TEXT NOT NULL,
-      message TEXT NOT NULL,
-      email_status TEXT NOT NULL,
-      whatsapp_status TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS database_connections (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      provider TEXT NOT NULL,
-      host TEXT NOT NULL,
-      port TEXT NOT NULL,
-      database_name TEXT NOT NULL,
-      username TEXT NOT NULL,
-      connection_string TEXT NOT NULL,
-      is_active INTEGER NOT NULL DEFAULT 0,
-      status TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-  `);
-
-  // Seed default primary SQLite connection if empty
-  const connCount = db
-    .prepare(`SELECT COUNT(*) AS cnt FROM database_connections`)
-    .get() as { cnt: number };
-  if (connCount.cnt === 0) {
-    db.prepare(
-      `INSERT INTO database_connections (name, provider, host, port, database_name, username, connection_string, is_active, status, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      "Primary Local SQLite",
-      "SQLite (Local)",
-      "localhost",
-      "—",
-      "sbs.db",
-      "local",
-      "file:./data/sbs.db",
-      1,
-      "Connected",
-      new Date().toISOString()
-    );
-  }
-
-  // Seed missing section keys with defaults
-  const defaults = getDefaultCmsContent();
-  const now = new Date().toISOString();
-  const insertStmt = db.prepare(
-    `INSERT OR IGNORE INTO site_content (section_key, data, updated_at) VALUES (?, ?, ?)`
-  );
-
-  for (const [key, value] of Object.entries(defaults)) {
-    insertStmt.run(key, JSON.stringify(value), now);
-  }
-
-  dbInstance = db;
-  return db;
 }
 
 export function getAllSiteContent(): CmsContent {
   const db = getDb();
+  if (!db) {
+    return getFallbackStore().content;
+  }
+
   const defaults = getDefaultCmsContent();
   const rows = db
     .prepare(`SELECT section_key, data FROM site_content`)
@@ -255,8 +372,16 @@ export function updateSiteSection<K extends CmsSectionKey>(
   key: K,
   data: CmsContent[K]
 ): void {
-  const db = getDb();
   const now = new Date().toISOString();
+  const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    store.content[key] = data;
+    store.updatedAt[key] = now;
+    persistFallbackStore();
+    return;
+  }
+
   db.prepare(
     `INSERT INTO site_content (section_key, data, updated_at)
      VALUES (?, ?, ?)
@@ -265,9 +390,19 @@ export function updateSiteSection<K extends CmsSectionKey>(
 }
 
 export function resetAllSiteContent(): CmsContent {
-  const db = getDb();
   const defaults = getDefaultCmsContent();
   const now = new Date().toISOString();
+  const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    store.content = defaults;
+    for (const key of Object.keys(defaults)) {
+      store.updatedAt[key] = now;
+    }
+    persistFallbackStore();
+    return defaults;
+  }
+
   const upsert = db.prepare(
     `INSERT INTO site_content (section_key, data, updated_at)
      VALUES (?, ?, ?)
@@ -281,11 +416,14 @@ export function resetAllSiteContent(): CmsContent {
 
 export function listInquiries(): InquiryRecord[] {
   const db = getDb();
+  if (!db) {
+    return getFallbackStore().inquiries.map((r) => ({ ...r }));
+  }
   const rows = db
     .prepare(
       `SELECT id, name, email, quantity, product, source, created_at FROM inquiries ORDER BY id DESC`
     )
-    .all() as unknown as InquiryRecord[];
+    .all() as InquiryRecord[];
   return rows.map((r) => ({ ...r }));
 }
 
@@ -296,8 +434,24 @@ export function createInquiry(input: {
   product?: string | null;
   source: string;
 }): InquiryRecord {
-  const db = getDb();
   const now = new Date().toISOString();
+  const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    const record: InquiryRecord = {
+      id: store.nextId++,
+      name: input.name,
+      email: input.email,
+      quantity: input.quantity ?? null,
+      product: input.product ?? null,
+      source: input.source,
+      created_at: now,
+    };
+    store.inquiries.unshift(record);
+    persistFallbackStore();
+    return record;
+  }
+
   const res = db
     .prepare(
       `INSERT INTO inquiries (name, email, quantity, product, source, created_at)
@@ -325,26 +479,43 @@ export function createInquiry(input: {
 
 export function deleteInquiry(id: number): void {
   const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    store.inquiries = store.inquiries.filter((i) => i.id !== id);
+    persistFallbackStore();
+    return;
+  }
   db.prepare(`DELETE FROM inquiries WHERE id = ?`).run(id);
 }
 
 export function listSiteContentMeta(): SiteContentMeta[] {
   const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    return Object.entries(store.content).map(([section_key, value]) => ({
+      section_key,
+      updated_at: store.updatedAt[section_key] ?? new Date().toISOString(),
+      size_bytes: JSON.stringify(value).length,
+    }));
+  }
   const rows = db
     .prepare(
       `SELECT section_key, updated_at, LENGTH(data) AS size_bytes FROM site_content ORDER BY section_key ASC`
     )
-    .all() as unknown as SiteContentMeta[];
+    .all() as SiteContentMeta[];
   return rows.map((r) => ({ ...r }));
 }
 
 export function listLeads(): LeadRecord[] {
   const db = getDb();
+  if (!db) {
+    return getFallbackStore().leads.map((r) => ({ ...r }));
+  }
   const rows = db
     .prepare(
       `SELECT id, name, email, phone, company, interest, message, email_status, whatsapp_status, created_at FROM leads ORDER BY id DESC`
     )
-    .all() as unknown as LeadRecord[];
+    .all() as LeadRecord[];
   return rows.map((r) => ({ ...r }));
 }
 
@@ -358,8 +529,20 @@ export function createLead(input: {
   email_status: string;
   whatsapp_status: string;
 }): LeadRecord {
-  const db = getDb();
   const now = new Date().toISOString();
+  const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    const record: LeadRecord = {
+      id: store.nextId++,
+      ...input,
+      created_at: now,
+    };
+    store.leads.unshift(record);
+    persistFallbackStore();
+    return record;
+  }
+
   const res = db
     .prepare(
       `INSERT INTO leads (name, email, phone, company, interest, message, email_status, whatsapp_status, created_at)
@@ -386,16 +569,25 @@ export function createLead(input: {
 
 export function deleteLead(id: number): void {
   const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    store.leads = store.leads.filter((l) => l.id !== id);
+    persistFallbackStore();
+    return;
+  }
   db.prepare(`DELETE FROM leads WHERE id = ?`).run(id);
 }
 
 export function listDatabaseConnections(): DatabaseConnectionRecord[] {
   const db = getDb();
+  if (!db) {
+    return getFallbackStore().connections.map((r) => ({ ...r }));
+  }
   const rows = db
     .prepare(
       `SELECT id, name, provider, host, port, database_name, username, connection_string, is_active, status, updated_at FROM database_connections ORDER BY is_active DESC, id ASC`
     )
-    .all() as unknown as DatabaseConnectionRecord[];
+    .all() as DatabaseConnectionRecord[];
   return rows.map((r) => ({ ...r }));
 }
 
@@ -411,9 +603,47 @@ export function upsertDatabaseConnection(input: {
   is_active?: boolean;
   status?: string;
 }): DatabaseConnectionRecord {
-  const db = getDb();
   const now = new Date().toISOString();
   const status = input.status ?? "Configured";
+  const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    if (input.is_active) {
+      store.connections.forEach((c) => {
+        c.is_active = 0;
+      });
+    }
+    if (input.id) {
+      const idx = store.connections.findIndex((c) => c.id === input.id);
+      if (idx >= 0) {
+        store.connections[idx] = {
+          ...store.connections[idx],
+          ...input,
+          is_active: input.is_active ? 1 : store.connections[idx].is_active,
+          status,
+          updated_at: now,
+        };
+        persistFallbackStore();
+        return { ...store.connections[idx] };
+      }
+    }
+    const created: DatabaseConnectionRecord = {
+      id: store.nextId++,
+      name: input.name,
+      provider: input.provider,
+      host: input.host,
+      port: input.port,
+      database_name: input.database_name,
+      username: input.username,
+      connection_string: input.connection_string,
+      is_active: input.is_active ? 1 : 0,
+      status,
+      updated_at: now,
+    };
+    store.connections.push(created);
+    persistFallbackStore();
+    return created;
+  }
 
   if (input.is_active) {
     db.prepare(`UPDATE database_connections SET is_active = 0`).run();
@@ -439,7 +669,7 @@ export function upsertDatabaseConnection(input: {
     );
     const updated = db
       .prepare(`SELECT * FROM database_connections WHERE id = ?`)
-      .get(input.id) as unknown as DatabaseConnectionRecord;
+      .get(input.id) as DatabaseConnectionRecord;
     return { ...updated };
   }
 
@@ -463,13 +693,25 @@ export function upsertDatabaseConnection(input: {
 
   const inserted = db
     .prepare(`SELECT * FROM database_connections WHERE id = ?`)
-    .get(Number(res.lastInsertRowid)) as unknown as DatabaseConnectionRecord;
+    .get(Number(res.lastInsertRowid)) as DatabaseConnectionRecord;
   return { ...inserted };
 }
 
 export function setActiveDatabaseConnection(id: number): void {
-  const db = getDb();
   const now = new Date().toISOString();
+  const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    store.connections.forEach((c) => {
+      c.is_active = c.id === id ? 1 : 0;
+      if (c.id === id) {
+        c.status = "Connected";
+        c.updated_at = now;
+      }
+    });
+    persistFallbackStore();
+    return;
+  }
   db.prepare(`UPDATE database_connections SET is_active = 0`).run();
   db.prepare(
     `UPDATE database_connections SET is_active = 1, status = 'Connected', updated_at = ? WHERE id = ?`
@@ -478,5 +720,13 @@ export function setActiveDatabaseConnection(id: number): void {
 
 export function deleteDatabaseConnection(id: number): void {
   const db = getDb();
+  if (!db) {
+    const store = getFallbackStore();
+    store.connections = store.connections.filter(
+      (c) => !(c.id === id && c.is_active === 0)
+    );
+    persistFallbackStore();
+    return;
+  }
   db.prepare(`DELETE FROM database_connections WHERE id = ? AND is_active = 0`).run(id);
 }
