@@ -249,11 +249,18 @@ function getDb(): SqliteDb | null {
   if (dbInstance) return dbInstance;
 
   try {
-    // Dynamic require avoids crashing on runtimes without node:sqlite (e.g., Node 20 on Vercel)
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { DatabaseSync } = require("node:sqlite") as {
-      DatabaseSync: new (filename: string) => SqliteDb;
-    };
+    // Use process.getBuiltinModule so Webpack never bundles node:sqlite and Node 20 falls back cleanly
+    const getBuiltin = (
+      process as unknown as {
+        getBuiltinModule?: (id: string) => { DatabaseSync?: new (filename: string) => SqliteDb } | undefined;
+      }
+    ).getBuiltinModule;
+    const sqliteMod = getBuiltin?.("node:sqlite");
+    if (!sqliteMod?.DatabaseSync) {
+      sqliteUnavailable = true;
+      return null;
+    }
+    const { DatabaseSync } = sqliteMod;
 
     const dataDir = getWritableDataDir();
     if (!fs.existsSync(dataDir)) {
@@ -347,25 +354,29 @@ function getDb(): SqliteDb | null {
 }
 
 export function getAllSiteContent(): CmsContent {
-  const db = getDb();
-  if (!db) {
-    return getFallbackStore().content;
-  }
-
-  const defaults = getDefaultCmsContent();
-  const rows = db
-    .prepare(`SELECT section_key, data FROM site_content`)
-    .all() as { section_key: string; data: string }[];
-
-  const result: Record<string, unknown> = { ...defaults };
-  for (const row of rows) {
-    try {
-      result[row.section_key] = JSON.parse(row.data);
-    } catch {
-      // keep default on parse error
+  try {
+    const db = getDb();
+    if (!db) {
+      return getFallbackStore().content;
     }
+
+    const defaults = getDefaultCmsContent();
+    const rows = db
+      .prepare(`SELECT section_key, data FROM site_content`)
+      .all() as { section_key: string; data: string }[];
+
+    const result: Record<string, unknown> = { ...defaults };
+    for (const row of rows) {
+      try {
+        result[row.section_key] = JSON.parse(row.data);
+      } catch {
+        // keep default on parse error
+      }
+    }
+    return result as unknown as CmsContent;
+  } catch {
+    return getDefaultCmsContent();
   }
-  return result as unknown as CmsContent;
 }
 
 export function updateSiteSection<K extends CmsSectionKey>(
