@@ -43,11 +43,11 @@ export function ShowcaseCarousel({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header Row (W: 1280, H: 72, Horizontal, Center-aligned, Space-between) */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-          <h2 className="whitespace-pre-line font-[family-name:var(--font-poppins)] text-[24px] font-semibold leading-normal tracking-[0] text-[#0B1B2F]">
+          <h2 className="type-h2 whitespace-pre-line text-[#0B1B2F]">
             {data.title}
           </h2>
 
-          <p className="font-[family-name:var(--font-poppins)] text-[16px] font-medium leading-normal tracking-[0] text-[#536178] md:max-w-[530px]">
+          <p className="type-lead text-[#536178] md:max-w-[530px]">
             {data.subtitle}
           </p>
         </div>

@@ -35,10 +35,10 @@ export function BlogClient({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] pb-8 md:flex-row md:items-center">
-          <h1 className="font-[family-name:var(--font-poppins)] text-[28px] font-semibold leading-normal tracking-[0] text-[#0B1B2F] sm:text-[32px]">
+          <h1 className="type-h2 text-[#0B1B2F]">
             VeroGate Blog
           </h1>
-          <p className="max-w-[497px] font-[family-name:var(--font-poppins)] text-[14px] font-medium leading-normal text-[#536178] sm:text-[15px]">
+          <p className="type-lead max-w-[497px] text-[#536178]">
             Field notes on biometric security, OSDP v2 deployment, and physical access architecture.
           </p>
         </div>

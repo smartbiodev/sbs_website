@@ -164,14 +164,14 @@ export function AboutInteractiveClient() {
 
         <div className="relative mx-auto flex min-h-[420px] max-w-[1440px] items-center px-4 py-14 sm:min-h-[480px] sm:px-6 lg:min-h-[520px] lg:px-[80px] lg:py-24">
           <div className="max-w-[600px]">
-            <h1 className="font-[family-name:var(--font-poppins)] text-[34px] font-bold leading-[1.15] tracking-[0] text-white sm:text-[48px] lg:text-[54px]">
+            <h1 className="type-hero-sub text-white">
               Engineering
               <br />
               Physical Security
               <br />
               Without Friction
             </h1>
-            <p className="mt-5 max-w-[520px] font-[family-name:var(--font-poppins)] text-[15px] font-normal leading-[1.6] text-blue-100 sm:text-[16px]">
+            <p className="type-body mt-5 max-w-[520px] text-blue-100">
               SBS Smart Biosecure designs and manufactures biometric access terminals, optical turnstiles, and encrypted IP controllers for commercial campuses, data centers, and transit hubs worldwide.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">

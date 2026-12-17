@@ -10,10 +10,10 @@ export function BottomCta({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-gradient-to-r from-[#0b57d0] via-[#0648b3] to-[#003185] px-6 py-8 text-white shadow-lg sm:px-12 sm:py-12 md:flex-row md:items-center">
           <div className="max-w-xl">
-            <h2 className="font-[family-name:var(--font-poppins)] text-xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h2 className="type-h2 text-white">
               {data.title}
             </h2>
-            <p className="mt-2.5 text-xs leading-relaxed text-blue-100 sm:text-sm">
+            <p className="type-body mt-2.5 text-blue-100">
               {data.subtitle}
             </p>
           </div>

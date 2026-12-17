@@ -46,7 +46,7 @@ export function FeaturedDevicesCarousel({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header Row */}
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-[family-name:var(--font-poppins)] text-[22px] font-semibold leading-normal tracking-[0] text-[#0B1B2F] sm:text-[24px]">
+          <h2 className="type-h2 text-[#0B1B2F]">
             {data.title}
           </h2>
 
@@ -104,10 +104,10 @@ export function FeaturedDevicesCarousel({
 
               {/* Card Copy */}
               <div className="px-[25px] pb-[28px] pt-[24px]">
-                <h3 className="font-[family-name:var(--font-poppins)] text-[20px] font-semibold leading-normal tracking-[0] text-[#11253E] sm:text-[22px]">
+                <h3 className="type-h3 text-[#11253E]">
                   {device.name}
                 </h3>
-                <p className="mt-3 max-w-[400px] whitespace-pre-line font-[family-name:var(--font-poppins)] text-[15px] font-medium leading-normal tracking-[0] text-[#536178] sm:text-[16px]">
+                <p className="type-lead mt-3 max-w-[400px] whitespace-pre-line text-[#536178]">
                   {device.description}
                 </p>
               </div>

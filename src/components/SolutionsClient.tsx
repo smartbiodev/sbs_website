@@ -81,10 +81,10 @@ export function SolutionsClient({
             <span className="inline-flex h-[28px] items-center justify-center rounded-[50px] border border-white/40 bg-white/10 px-5 font-[family-name:var(--font-poppins)] text-[12px] font-medium leading-none text-white backdrop-blur-xs">
               Enterprise Security Architecture
             </span>
-            <h1 className="mt-5 whitespace-pre-line font-[family-name:var(--font-poppins)] text-[34px] font-bold leading-[1.15] text-white sm:text-[46px] lg:text-[52px]">
+            <h1 className="type-hero-sub mt-5 whitespace-pre-line text-white">
               {showcase.title}
             </h1>
-            <p className="mt-4 max-w-[520px] font-[family-name:var(--font-poppins)] text-[15px] leading-[1.6] text-slate-200 sm:text-[16px]">
+            <p className="type-body mt-4 max-w-[520px] text-slate-200">
               {showcase.subtitle}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">

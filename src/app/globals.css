@@ -22,6 +22,64 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@layer components {
+  .type-display {
+    font-family: var(--font-poppins);
+    font-size: clamp(2rem, 4.2vw, 3.664rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+  }
+
+  .type-hero-sub {
+    font-family: var(--font-poppins);
+    font-size: clamp(1.875rem, 3.5vw, 3.375rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+  }
+
+  .type-h2 {
+    font-family: var(--font-poppins);
+    font-size: clamp(1.375rem, 1.8vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .type-h3 {
+    font-family: var(--font-poppins);
+    font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .type-lead {
+    font-family: var(--font-poppins);
+    font-size: clamp(0.9375rem, 1.1vw, 1rem);
+    font-weight: 500;
+    line-height: 1.55;
+    letter-spacing: 0;
+  }
+
+  .type-body {
+    font-family: var(--font-poppins);
+    font-size: clamp(0.875rem, 1vw, 1rem);
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+
+  .type-stat {
+    font-family: var(--font-poppins);
+    font-size: clamp(2rem, 4vw, 3.542rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+}
+
 /* Hide scrollbars cleanly for horizontal carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

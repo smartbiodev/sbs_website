@@ -16,10 +16,10 @@ export function FaqSection({
       <div className="mx-auto flex max-w-[1440px] flex-col gap-[50px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <h2 className="font-[family-name:var(--font-poppins)] text-[22px] font-semibold leading-normal tracking-[0] text-[#0B1B2F] sm:text-[24px]">
+          <h2 className="type-h2 text-[#0B1B2F]">
             {data.title}
           </h2>
-          <p className="max-w-[497px] font-[family-name:var(--font-poppins)] text-[15px] font-medium leading-normal tracking-[0] text-[#536178] sm:text-[16px]">
+          <p className="type-lead max-w-[497px] text-[#536178]">
             {data.subtitle}
           </p>
         </div>

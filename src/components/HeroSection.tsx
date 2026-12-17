@@ -28,11 +28,11 @@ export function HeroSection({
               {data.eyebrow}
             </span>
 
-            <h1 className="mt-4 w-full max-w-[546px] font-[family-name:var(--font-poppins)] text-[32px] font-bold leading-[1.15] tracking-[0] text-[#FFFFFF] sm:mt-5 sm:text-[48px] sm:leading-normal lg:text-[58.63px]">
+            <h1 className="type-display mt-4 w-full max-w-[546px] text-[#FFFFFF] sm:mt-5">
               {data.title}
             </h1>
 
-            <p className="mt-2.5 w-full max-w-[424px] font-[family-name:var(--font-poppins)] text-[14px] font-medium leading-[1.6] tracking-[0] text-[#FFFFFF] sm:mt-0 sm:text-[16px] sm:leading-normal">
+            <p className="type-lead mt-2.5 w-full max-w-[424px] text-[#FFFFFF] sm:mt-0">
               {data.subtitle}
             </p>
 

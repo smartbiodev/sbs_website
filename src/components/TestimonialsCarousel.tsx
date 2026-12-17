@@ -42,7 +42,7 @@ export function TestimonialsCarousel({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header Row (W: 1280, H: 45, Horizontal, Center-aligned, Space-between) */}
         <div className="flex min-h-[45px] items-center justify-between gap-4">
-          <h2 className="font-[family-name:var(--font-poppins)] text-[22px] font-semibold leading-normal tracking-[0] text-[#0B1B2F] sm:text-[24px]">
+          <h2 className="type-h2 text-[#0B1B2F]">
             {data.title}
           </h2>
 

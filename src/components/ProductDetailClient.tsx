@@ -126,7 +126,7 @@ export function ProductDetailClient({
               {data.hero.eyebrow}
             </span>
 
-            <h1 className="mt-5 whitespace-pre-line font-[family-name:var(--font-poppins)] text-[34px] font-bold leading-[1.15] tracking-[0] text-white sm:text-[48px] lg:text-[56px]">
+            <h1 className="type-hero-sub mt-5 whitespace-pre-line text-white">
               {data.hero.title}
             </h1>
 
@@ -134,7 +134,7 @@ export function ProductDetailClient({
               {data.hero.subtitle}
             </p>
 
-            <p className="mt-2.5 max-w-[520px] font-[family-name:var(--font-poppins)] text-[15px] font-normal leading-normal text-slate-200 sm:text-[16px]">
+            <p className="type-body mt-2.5 max-w-[520px] text-slate-200">
               {data.hero.description}
             </p>
 

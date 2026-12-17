@@ -24,10 +24,10 @@ export function ImpactSection({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <h2 className="max-w-[401px] font-[family-name:var(--font-poppins)] text-[22px] font-semibold leading-normal tracking-[0] text-[#0B1B2F] sm:text-[24px]">
+          <h2 className="type-h2 max-w-[401px] text-[#0B1B2F]">
             {data.title}
           </h2>
-          <p className="max-w-[497px] font-[family-name:var(--font-poppins)] text-[15px] font-medium leading-normal tracking-[0] text-[#536178] sm:text-[16px]">
+          <p className="type-lead max-w-[497px] text-[#536178]">
             {data.subtitle}
           </p>
         </div>
@@ -145,7 +145,7 @@ export function ImpactSection({
                     <div key={stat.label} className="flex flex-1 flex-col">
                       <div className="flex h-[96px] w-full items-center justify-center rounded-[3px] bg-white px-3 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-sm sm:h-[141px] sm:px-4">
                         <p
-                          className={`font-[family-name:var(--font-poppins)] text-[32px] font-semibold leading-normal tracking-[0] sm:text-[56.67px] ${
+                          className={`type-stat ${
                             stat.color === "blue" ? "text-[#1877F2]" : "text-[#E14275]"
                           }`}
                         >
