@@ -178,11 +178,45 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes card-swap-next {
+  0% {
+    opacity: 0;
+    transform: translate3d(44px, 12px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes card-swap-prev {
+  0% {
+    opacity: 0;
+    transform: translate3d(-44px, 12px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-card-swap-next {
+  animation: card-swap-next 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-card-swap-prev {
+  animation: card-swap-prev 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-float,
   .animate-hero-float-card-a,
   .animate-hero-float-card-b,
-  .animate-marquee {
+  .animate-marquee,
+  .animate-card-swap-next,
+  .animate-card-swap-prev {
     animation: none;
   }
 }
