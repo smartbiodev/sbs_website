@@ -58,35 +58,45 @@ export function Footer({
           {/* Social Icons Column */}
           <div className="flex items-center gap-3">
             <a
-              href="#top"
+              href="https://www.linkedin.com"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="LinkedIn"
               className="flex h-8 w-8 items-center justify-center rounded-full text-white transition-opacity hover:opacity-75"
             >
               <Linkedin className="h-4 w-4 fill-white" />
             </a>
             <a
-              href="#top"
+              href="https://x.com"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="X"
               className="flex h-8 w-8 items-center justify-center rounded-full transition-opacity hover:opacity-75"
             >
               <img src="/images/social-x.png" alt="X" className="h-4 w-4 object-contain" />
             </a>
             <a
-              href="#top"
+              href="https://www.youtube.com"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="YouTube"
               className="flex h-8 w-8 items-center justify-center rounded-full transition-opacity hover:opacity-75"
             >
               <img src="/images/social-youtube.png" alt="YouTube" className="h-4 w-4 object-contain" />
             </a>
             <a
-              href="#top"
+              href="https://www.facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Facebook"
               className="flex h-8 w-8 items-center justify-center rounded-full transition-opacity hover:opacity-75"
             >
               <img src="/images/social-facebook.png" alt="Facebook" className="h-4 w-4 object-contain" />
             </a>
             <a
-              href="#top"
+              href="https://www.instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Instagram"
               className="flex h-8 w-8 items-center justify-center rounded-full transition-opacity hover:opacity-75"
             >
