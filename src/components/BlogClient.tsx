@@ -44,7 +44,7 @@ export function BlogClient({
         </div>
 
         {/* Category Filter Pills */}
-        <div className="mt-7 flex flex-wrap items-center gap-2.5">
+        <div className="no-scrollbar mt-7 flex flex-nowrap items-center gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {CATEGORIES.map((category) => {
             const isActive = activeCategory === category;
             return (
@@ -52,7 +52,7 @@ export function BlogClient({
                 key={category}
                 type="button"
                 onClick={() => setActiveCategory(category)}
-                className={`cursor-pointer rounded-full px-4 py-2 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
+                className={`shrink-0 cursor-pointer rounded-full px-4 py-2 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
                   isActive
                     ? "bg-[#0041B8] text-white"
                     : "border border-[#CBD5E1] bg-white text-[#11253E] hover:border-[#0052CC] hover:text-[#0052CC]"

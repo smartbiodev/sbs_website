@@ -100,9 +100,9 @@ export function ChatbotWidget() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open Assistant Chatbot"
-        className="fixed bottom-5 right-[86px] z-40 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-[#1472FF] to-[#003EC3] text-white shadow-[0_8px_24px_rgba(0,62,195,0.4)] transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-[#1472FF]/40"
+        className="fixed bottom-4 right-[72px] z-40 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-[#1472FF] to-[#003EC3] text-white shadow-[0_8px_24px_rgba(0,62,195,0.4)] transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-[#1472FF]/40 sm:bottom-5 sm:right-[86px] sm:h-14 sm:w-14"
       >
-        {open ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
+        {open ? <X className="h-5 w-5 sm:h-6 sm:w-6" /> : <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6" />}
       </button>
 
       {/* Chatbot Window */}

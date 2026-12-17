@@ -128,9 +128,9 @@ export function WhatsAppLeadWidget() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open WhatsApp Lead Form"
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
+        className="fixed bottom-4 right-4 z-40 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40 sm:bottom-5 sm:right-5 sm:h-14 sm:w-14"
       >
-        <WhatsAppIcon className="h-7 w-7" />
+        <WhatsAppIcon className="h-6 w-6 sm:h-7 sm:w-7" />
       </button>
 
       {/* Lead Generating Form Modal */}

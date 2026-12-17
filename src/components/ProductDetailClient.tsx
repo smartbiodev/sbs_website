@@ -204,7 +204,7 @@ export function ProductDetailClient({
               </div>
 
               {/* 2x2 Thumbnail Selector Grid */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {data.gallery.map((item, idx) => {
                   const isActive = idx === activeImageIdx;
                   return (

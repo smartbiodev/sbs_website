@@ -33,11 +33,11 @@ export function ImpactSection({
         </div>
 
         {/* Interactive Capability Filter Pills */}
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           <button
             type="button"
             onClick={() => setSelectedTag(null)}
-            className={`cursor-pointer rounded-full px-3.5 py-1.5 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
+            className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
               selectedTag === null
                 ? "bg-[#0041B8] text-white"
                 : "border border-[#CBD5E1] bg-white text-[#536178] hover:border-[#0041B8] hover:text-[#0041B8]"
@@ -52,7 +52,7 @@ export function ImpactSection({
                 key={tag}
                 type="button"
                 onClick={() => setSelectedTag(isSelected ? null : tag)}
-                className={`cursor-pointer rounded-full px-3.5 py-1.5 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
+                className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
                   isSelected
                     ? "bg-[#0041B8] text-white"
                     : "border border-[#CBD5E1] bg-white text-[#536178] hover:border-[#0041B8] hover:text-[#0041B8]"
@@ -140,22 +140,22 @@ export function ImpactSection({
                 </article>
 
                 {/* Right 2 Stacked Stat Blocks (W: 306) */}
-                <div className="flex w-full shrink-0 flex-col justify-between gap-5 sm:flex-row lg:w-[306px] lg:flex-col">
+                <div className="grid w-full shrink-0 grid-cols-2 gap-3 sm:gap-5 lg:flex lg:w-[306px] lg:flex-col lg:justify-between">
                   {row.stats.map((stat) => (
                     <div key={stat.label} className="flex flex-1 flex-col">
-                      <div className="flex h-[141px] w-full items-center justify-center rounded-[3px] bg-white px-4 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                      <div className="flex h-[96px] w-full items-center justify-center rounded-[3px] bg-white px-3 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-sm sm:h-[141px] sm:px-4">
                         <p
-                          className={`font-[family-name:var(--font-poppins)] text-[44px] font-semibold leading-normal tracking-[0] sm:text-[56.67px] ${
+                          className={`font-[family-name:var(--font-poppins)] text-[32px] font-semibold leading-normal tracking-[0] sm:text-[56.67px] ${
                             stat.color === "blue" ? "text-[#1877F2]" : "text-[#E14275]"
                           }`}
                         >
                           {stat.value}
                         </p>
                       </div>
-                      <p className="mt-3 font-[family-name:var(--font-poppins)] text-[15px] font-semibold leading-normal tracking-[0] text-[#11253E]">
+                      <p className="mt-2.5 font-[family-name:var(--font-poppins)] text-[13px] font-semibold leading-normal tracking-[0] text-[#11253E] sm:mt-3 sm:text-[15px]">
                         {stat.label}
                       </p>
-                      <p className="mt-1 font-[family-name:var(--font-poppins)] text-[12px] font-medium leading-normal tracking-[0] text-[#536178]">
+                      <p className="mt-0.5 font-[family-name:var(--font-poppins)] text-[11px] font-medium leading-normal tracking-[0] text-[#536178] sm:mt-1 sm:text-[12px]">
                         {stat.caption}
                       </p>
                     </div>

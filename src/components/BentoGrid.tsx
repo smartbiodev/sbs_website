@@ -48,9 +48,9 @@ export function BentoGrid({
                 onClick={() =>
                   setSelectedId(selectedId === card.id ? null : card.id)
                 }
-                className={`group flex min-h-[280px] cursor-pointer flex-col justify-between overflow-hidden text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${card.bgClass} ${card.radiusClass ?? "rounded-2xl"} ${
+                className={`group flex min-h-[210px] cursor-pointer flex-col justify-between overflow-hidden text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${card.bgClass} ${card.radiusClass ?? "rounded-2xl"} ${
                   selectedId === card.id ? "ring-2 ring-[#0041B8]" : ""
-                } px-7 py-8 sm:px-[38px] sm:py-[44px] lg:h-[364px]`}
+                } p-6 sm:min-h-[280px] sm:px-[38px] sm:py-[44px] lg:h-[364px]`}
               >
                 <div>
                   <h3 className="max-w-[240px] whitespace-pre-line font-[family-name:var(--font-poppins)] text-[20px] font-semibold leading-normal tracking-[0] text-[#11253E] sm:text-[22px]">

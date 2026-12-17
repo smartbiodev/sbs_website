@@ -184,7 +184,7 @@ export function SolutionsClient({
             </div>
 
             {/* Filter Pills */}
-            <div className="flex flex-wrap gap-2">
+            <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
               {SOLUTION_FILTERS.map((filter) => {
                 const isActive = activeFilter === filter;
                 return (
@@ -192,7 +192,7 @@ export function SolutionsClient({
                     key={filter}
                     type="button"
                     onClick={() => setActiveFilter(filter)}
-                    className={`cursor-pointer rounded-full px-4 py-1.5 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
+                    className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 font-[family-name:var(--font-poppins)] text-[12px] font-medium transition-colors ${
                       isActive
                         ? "bg-[#0041B8] text-white"
                         : "border border-[#CBD5E1] bg-white text-[#11253E] hover:border-[#0041B8]"
