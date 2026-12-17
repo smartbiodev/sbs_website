@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Share2 } from "lucide-react";
+import { ShareArticleButton } from "@/components/ShareArticleButton";
 import { getAllSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -96,13 +96,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            <Link
-              href="/blogs"
-              className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-1.5 font-[family-name:var(--font-poppins)] text-[12px] font-medium text-[#11253E] transition-colors hover:border-[#0041B8] hover:text-[#0041B8]"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              <span>Share</span>
-            </Link>
+            <ShareArticleButton title={post.title} />
           </div>
         </header>
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { NEWS_SECTION } from "@/data/home";
 
 export function NewsSection({
@@ -61,12 +62,12 @@ export function NewsSection({
 
                 {/* Footer Row (H: 57, Padding: 24/12/24/24, Space-between) */}
                 <div className="mt-6 flex min-h-[57px] items-center justify-between border-t border-slate-100 px-[24px] pb-[24px] pt-[12px]">
-                  <a
+                  <Link
                     href={article.href}
                     className="text-[14px] font-medium text-[#003FB1] hover:underline"
                   >
                     {article.tag}
-                  </a>
+                  </Link>
                   <span className="font-mono text-[13px] font-medium leading-[18px] tracking-[0.2px] text-[#434654]">
                     {article.readTime}
                   </span>
@@ -78,12 +79,12 @@ export function NewsSection({
 
         {/* Centered Blue Button */}
         <div className="flex justify-center">
-          <a
-            href="#contact"
+          <Link
+            href="/blogs"
             className="inline-flex h-[45px] min-w-[180px] items-center justify-center gap-[10px] overflow-hidden rounded-[3px] bg-gradient-to-r from-[#1472FF] to-[#003EC3] px-[29px] py-[15px] font-[family-name:var(--font-poppins)] text-[13px] font-medium leading-none text-white shadow-sm transition-all hover:from-[#0F65E8] hover:to-[#0034A6]"
           >
             {data.ctaLabel}
-          </a>
+          </Link>
         </div>
       </div>
     </section>
