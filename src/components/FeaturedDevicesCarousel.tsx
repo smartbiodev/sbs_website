@@ -84,7 +84,7 @@ export function FeaturedDevicesCarousel({
         <div
           ref={trackRef}
           onScroll={updateScrollState}
-          className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 scroll-smooth"
+          className="custom-scrollbar mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 scroll-smooth"
         >
           {data.devices.map((device) => (
             <Link

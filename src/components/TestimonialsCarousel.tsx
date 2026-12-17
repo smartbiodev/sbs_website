@@ -80,7 +80,7 @@ export function TestimonialsCarousel({
         <div
           ref={trackRef}
           onScroll={updateScrollState}
-          className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 scroll-smooth"
+          className="custom-scrollbar mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 scroll-smooth"
         >
           {data.items.map((item) => (
             <article

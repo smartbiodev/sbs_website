@@ -19,12 +19,12 @@ export function NewsSection({
           </p>
         </div>
 
-        {/* 3 Article / Resource Cards (W: 406, H: 542, Gap: 30) */}
-        <div className="grid grid-cols-1 gap-[30px] md:grid-cols-3">
+        {/* Horizontal Scroll on Mobile/Tablet + 3-Col Grid on Desktop */}
+        <div className="custom-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth md:grid md:grid-cols-3 md:gap-[30px] md:overflow-visible md:pb-0">
           {data.articles.map((article) => (
             <article
               key={article.id}
-              className="group flex flex-col justify-between gap-[30px] overflow-hidden bg-white shadow-[0_2px_12px_rgba(11,27,47,0.04)] transition-shadow duration-300 hover:shadow-[0_8px_24px_rgba(11,27,47,0.08)] lg:min-h-[542px]"
+              className="group flex w-[290px] shrink-0 snap-start flex-col justify-between gap-[30px] overflow-hidden bg-white shadow-[0_2px_12px_rgba(11,27,47,0.04)] transition-shadow duration-300 hover:shadow-[0_8px_24px_rgba(11,27,47,0.08)] sm:w-[340px] md:w-auto lg:min-h-[542px]"
             >
               {/* Image (W: Fill, H: 311, Corner radius: 0) */}
               <div className="h-[240px] w-full overflow-hidden bg-slate-200 sm:h-[280px] lg:h-[311px]">

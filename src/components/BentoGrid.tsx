@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { BENTO_SECTION } from "@/data/home";
 
 export function BentoGrid({
@@ -10,8 +10,15 @@ export function BentoGrid({
 }: {
   data?: typeof BENTO_SECTION;
 }) {
+  const trackRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedCard = data.cards.find((c) => c.id === selectedId && !c.isVisualCenter);
+
+  const scrollByCard = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * 300, behavior: "smooth" });
+  };
 
   return (
     <section id="solutions" className="bg-[#F7F9FC] py-14 sm:py-16 lg:py-[72px]">
@@ -26,13 +33,36 @@ export function BentoGrid({
           </p>
         </div>
 
-        {/* 3x2 Pastel Grid (413 x 364 cards, gap 20px) */}
-        <div className="mt-10 grid grid-cols-1 gap-[20px] md:grid-cols-3">
+        {/* Mobile/Tablet Left-Right Scroll Controls */}
+        <div className="mt-5 flex items-center justify-end gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => scrollByCard(-1)}
+            aria-label="Scroll services left"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 hover:border-[#0052CC] hover:text-[#0052CC]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollByCard(1)}
+            aria-label="Scroll services right"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#DCE8FF] text-[#0052CC] hover:bg-[#C6DAFF]"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Horizontal Scroll on Mobile/Tablet + 3x2 Pastel Grid on Desktop */}
+        <div
+          ref={trackRef}
+          className="custom-scrollbar mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 scroll-smooth lg:mt-10 lg:grid lg:grid-cols-3 lg:gap-[20px] lg:overflow-visible lg:pb-0"
+        >
           {data.cards.map((card) =>
             card.isVisualCenter ? (
               <div
                 key={card.id}
-                className={`group relative flex min-h-[280px] items-end justify-center overflow-hidden ${card.bgClass} ${card.radiusClass ?? "rounded-2xl"} lg:h-[364px]`}
+                className={`group relative flex min-h-[240px] w-[280px] shrink-0 snap-start items-end justify-center overflow-hidden sm:w-[320px] lg:h-[364px] lg:w-auto ${card.bgClass} ${card.radiusClass ?? "rounded-2xl"}`}
               >
                 <img
                   src={card.image}
@@ -48,9 +78,9 @@ export function BentoGrid({
                 onClick={() =>
                   setSelectedId(selectedId === card.id ? null : card.id)
                 }
-                className={`group flex min-h-[210px] cursor-pointer flex-col justify-between overflow-hidden text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${card.bgClass} ${card.radiusClass ?? "rounded-2xl"} ${
+                className={`group flex min-h-[240px] w-[280px] shrink-0 snap-start cursor-pointer flex-col justify-between overflow-hidden text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:w-[320px] lg:h-[364px] lg:w-auto ${card.bgClass} ${card.radiusClass ?? "rounded-2xl"} ${
                   selectedId === card.id ? "ring-2 ring-[#0041B8]" : ""
-                } p-6 sm:min-h-[280px] sm:px-[38px] sm:py-[44px] lg:h-[364px]`}
+                } p-6 sm:px-[38px] sm:py-[44px]`}
               >
                 <div>
                   <h3 className="max-w-[240px] whitespace-pre-line font-[family-name:var(--font-poppins)] text-[20px] font-semibold leading-normal tracking-[0] text-[#11253E] sm:text-[22px]">

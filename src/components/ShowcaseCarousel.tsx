@@ -96,7 +96,7 @@ export function ShowcaseCarousel({
         <div
           ref={trackRef}
           onScroll={updateScrollState}
-          className="no-scrollbar mt-[25px] flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 scroll-smooth"
+          className="custom-scrollbar mt-[25px] flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth"
         >
           {data.cards.map((card) => (
             <Link
