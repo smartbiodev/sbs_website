@@ -38,7 +38,7 @@ export function TestimonialsCarousel({
   };
 
   return (
-    <section className="border-y border-slate-100 bg-white py-14 sm:py-16 lg:py-[72px]">
+    <section className="border-y border-slate-100 bg-white py-10 sm:py-16 lg:py-[72px]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header Row (W: 1280, H: 45, Horizontal, Center-aligned, Space-between) */}
         <div className="flex min-h-[45px] items-center justify-between gap-4">

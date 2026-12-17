@@ -12,7 +12,7 @@ export function FaqSection({
   const [openId, setOpenId] = useState<string | null>(data.items[0]?.id ?? null);
 
   return (
-    <section id="faq" className="bg-white py-14 sm:py-16 lg:py-[72px]">
+    <section id="faq" className="bg-white py-10 sm:py-16 lg:py-[72px]">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-[50px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">

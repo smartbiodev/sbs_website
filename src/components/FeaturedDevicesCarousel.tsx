@@ -41,7 +41,7 @@ export function FeaturedDevicesCarousel({
   return (
     <section
       id="devices"
-      className="overflow-hidden bg-[#F7F9FC] py-14 sm:py-16 lg:min-h-[765px] lg:py-[72px]"
+      className="overflow-hidden bg-[#F7F9FC] py-10 sm:py-16 lg:min-h-[765px] lg:py-[72px]"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header Row */}

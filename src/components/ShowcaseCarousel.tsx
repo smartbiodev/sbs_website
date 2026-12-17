@@ -39,7 +39,7 @@ export function ShowcaseCarousel({
   };
 
   return (
-    <section id="products" className="bg-white py-14 sm:py-16 lg:py-[72px]">
+    <section id="products" className="bg-white py-10 sm:py-16 lg:py-[72px]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header Row (W: 1280, H: 72, Horizontal, Center-aligned, Space-between) */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">

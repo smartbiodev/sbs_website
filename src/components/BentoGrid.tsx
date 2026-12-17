@@ -21,7 +21,7 @@ export function BentoGrid({
   };
 
   return (
-    <section id="solutions" className="bg-[#F7F9FC] py-14 sm:py-16 lg:py-[72px]">
+    <section id="solutions" className="bg-[#F7F9FC] py-10 sm:py-16 lg:py-[72px]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[80px]">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
